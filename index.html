@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Lexora — Kafeniz İçin Otonom İşletme Zekâsı</title>
+<meta name="description" content="Lexora; kafe ve restoranların ölü saatlerini otonom ciroya dönüştüren, israfı tespit eden ve sadık müşterileri geri getiren işletme zekâsıdır. Kurulum ücreti yok, risk yok." />
+<meta name="theme-color" content="#ffffff" />
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png" />
+<link rel="apple-touch-icon" href="assets/favicon-180.png" />
+
+<meta property="og:title" content="Lexora — Kafenizin Ölü Saatlerini Otonom Ciroya Dönüştürün" />
+<meta property="og:description" content="Sabit ücret yok. Kurulum masrafı yok. Sadece kazandırdığımız ekstra ciro üzerinden kazanıyoruz." />
+<meta property="og:type" content="website" />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+
+<!-- AOS -->
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" />
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50:'#EFF6FF', 100:'#DBEAFE', 200:'#BFDBFE', 300:'#93C5FD',
+            500:'#3B82F6', 600:'#2563EB', 700:'#1D4ED8', 800:'#1E40AF', 900:'#1E3A8A'
+          }
+        },
+        fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+        maxWidth: { '7xl': '80rem' },
+      }
+    }
+  }
+</script>
+
+<style>
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    background:#FFFFFF;
+    color:#334155;
+    font-family:Inter, system-ui, -apple-system, sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{ color:#0F172A; letter-spacing:-.02em; }
+
+  /* Kartlar: cam efekti yerine ince kenarlık + yumuşak gölge */
+  .card{
+    background:#FFFFFF;
+    border:1px solid #E2E8F0;
+    border-radius:16px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  .card-i:hover{
+    border-color:#BFDBFE;
+    box-shadow:0 4px 6px -2px rgba(15,23,42,.05), 0 12px 28px -12px rgba(15,23,42,.12);
+  }
+
+  .btn-primary{
+    background:#2563EB; color:#fff; font-weight:600;
+    transition:background-color .2s ease;
+  }
+  .btn-primary:hover{ background:#1D4ED8; }
+  .btn-primary:disabled{ background:#93C5FD; cursor:default; }
+
+  .btn-secondary{
+    background:#fff; color:#0F172A; font-weight:600;
+    border:1px solid #CBD5E1;
+    transition:background-color .2s ease, border-color .2s ease;
+  }
+  .btn-secondary:hover{ background:#F8FAFC; border-color:#94A3B8; }
+
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid #2563EB; outline-offset:2px;
+  }
+
+  /* Navigasyon */
+  #navbar{ transition:border-color .25s ease, background-color .25s ease; border-bottom:1px solid transparent; }
+  #navbar.scrolled{
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border-bottom-color:#E2E8F0;
+  }
+  #mobileMenu{ max-height:0; opacity:0; overflow:hidden; transition:max-height .3s ease, opacity .2s ease; }
+  #mobileMenu.open{ max-height:24rem; opacity:1; }
+  .burger span{ display:block; transition:transform .25s ease, opacity .2s ease; }
+  .burger.active span:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+  .burger.active span:nth-child(2){ opacity:0; }
+  .burger.active span:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+
+  /* Form */
+  input.field{
+    -webkit-appearance:none; appearance:none;
+    background:#fff; color:#0F172A;
+    border:1px solid #CBD5E1; border-radius:10px;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  input.field::placeholder{ color:#94A3B8; }
+  input.field:focus{
+    outline:none; border-color:#2563EB;
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
+  }
+  input.field.invalid{ border-color:#DC2626; }
+  input.field.invalid:focus{ box-shadow:0 0 0 3px rgba(220,38,38,.12); }
+
+  /* Grafik çubukları */
+  .bar{ transform-origin:bottom; animation:grow .8s ease-out both; }
+  @keyframes grow{ from{ transform:scaleY(0) } to{ transform:scaleY(1) } }
+
+  /* AOS yüklenemezse içerik gizli kalmasın */
+  html.no-aos [data-aos]{ opacity:1 !important; transform:none !important; }
+
+  ::selection{ background:#DBEAFE; color:#0F172A; }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header id="navbar" class="fixed top-0 inset-x-0 z-50">
+  <nav class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="flex items-center justify-between h-16 lg:h-[72px]">
+
+      <a href="#hero" class="flex items-center gap-2.5 shrink-0" aria-label="Lexora — ana sayfa">
+        <img src="assets/lexora-mark-dark.png" alt="" aria-hidden="true"
+             width="78" height="98" class="h-6 w-auto" />
+        <img src="assets/lexora-wordmark-dark.png" alt="Lexora"
+             width="604" height="156" class="h-[18px] w-auto" />
+      </a>
+
+      <ul class="hidden lg:flex items-center gap-8 text-[15px] text-slate-600 font-medium">
+        <li><a href="#cozumler" class="hover:text-brand-600 transition-colors">Çözümler</a></li>
+        <li><a href="#nasil"    class="hover:text-brand-600 transition-colors">Nasıl Çalışır?</a></li>
+        <li><a href="#jest"     class="hover:text-brand-600 transition-colors">Jestimiz</a></li>
+        <li><a href="#iletisim" class="hover:text-brand-600 transition-colors">İletişim</a></li>
+      </ul>
+
+      <a href="#iletisim" class="hidden lg:inline-flex btn-primary items-center gap-2 rounded-lg px-5 py-2.5 text-sm">
+        Görüşme Ayarla
+      </a>
+
+      <button id="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mobileMenu"
+              class="burger lg:hidden grid place-items-center w-11 h-11 rounded-lg border border-slate-200 bg-white">
+        <span class="w-5 h-[1.5px] bg-slate-900 rounded-full"></span>
+        <span class="w-5 h-[1.5px] bg-slate-900 rounded-full my-[4.5px]"></span>
+        <span class="w-5 h-[1.5px] bg-slate-900 rounded-full"></span>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="lg:hidden">
+      <div class="card p-2 mb-3">
+        <a href="#cozumler" class="mobile-link block px-4 py-3.5 rounded-lg text-slate-700 font-medium hover:bg-slate-50">Çözümler</a>
+        <a href="#nasil"    class="mobile-link block px-4 py-3.5 rounded-lg text-slate-700 font-medium hover:bg-slate-50">Nasıl Çalışır?</a>
+        <a href="#jest"     class="mobile-link block px-4 py-3.5 rounded-lg text-slate-700 font-medium hover:bg-slate-50">Jestimiz</a>
+        <a href="#iletisim" class="mobile-link block px-4 py-3.5 rounded-lg text-slate-700 font-medium hover:bg-slate-50">İletişim</a>
+        <a href="#iletisim" class="mobile-link btn-primary mt-1.5 flex items-center justify-center rounded-lg px-5 py-3.5 text-[15px]">Görüşme Ayarla</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section id="hero" class="relative pt-28 pb-16 sm:pt-36 lg:pt-40 lg:pb-24 overflow-hidden">
+  <!-- çok hafif zemin dokusu -->
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-50/70 to-white"></div>
+
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-12 items-center">
+
+      <div class="lg:col-span-6">
+        <div data-aos="fade-up" class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white px-3.5 py-1.5 mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
+          <span class="text-[12.5px] font-medium text-brand-700">Kafeler ve restoranlar için işletme zekâsı</span>
+        </div>
+
+        <h1 data-aos="fade-up" data-aos-delay="60"
+            class="text-[2.35rem] leading-[1.12] sm:text-5xl sm:leading-[1.1] lg:text-[3.4rem] lg:leading-[1.08] font-bold">
+          Kafenizin ölü saatlerini, <span class="text-brand-600">otonom ciroya</span> dönüştürün.
+        </h1>
+
+        <p data-aos="fade-up" data-aos-delay="120" class="mt-6 text-[17px] leading-relaxed text-slate-600 max-w-xl">
+          Lexora; gizli maliyetlerinizi bulan, sadık müşterilerinizi geri getiren ve siz kahvenizi
+          içerken arka planda satış yapan otonom işletme zekâsıdır.
+          <span class="text-slate-900 font-semibold">Kurulum ücreti yok, risk yok.</span>
+        </p>
+
+        <div data-aos="fade-up" data-aos-delay="180" class="mt-8 flex flex-col sm:flex-row gap-3">
+          <a href="#iletisim" class="btn-primary inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-[15px]">
+            Hemen Görüşme Ayarla
+          </a>
+          <a href="#nasil" class="btn-secondary inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-[15px]">
+            Nasıl Çalışır?
+          </a>
+        </div>
+
+        <div data-aos="fade-up" data-aos-delay="240" class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[13.5px] text-slate-500">
+          <span class="inline-flex items-center gap-1.5"><i class="ph ph-check text-brand-600"></i> Sabit ücret yok</span>
+          <span class="inline-flex items-center gap-1.5"><i class="ph ph-check text-brand-600"></i> KVKK uyumlu</span>
+          <span class="inline-flex items-center gap-1.5"><i class="ph ph-check text-brand-600"></i> 48 saatte kurulum</span>
+        </div>
+      </div>
+
+      <!-- Panel görseli -->
+      <div class="lg:col-span-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="card p-5 sm:p-6" style="box-shadow:0 4px 6px -2px rgba(15,23,42,.05), 0 24px 48px -20px rgba(15,23,42,.16)">
+
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <img src="assets/lexora-mark-blue.png" alt="" aria-hidden="true"
+                   width="78" height="98" class="h-4 w-auto" />
+              <p class="text-[13px] font-semibold text-slate-900">İşletme Paneli</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span> Canlı
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-5">
+            <div class="rounded-xl border border-slate-200 p-3.5">
+              <p class="text-[11px] text-slate-500 mb-1.5">Ekstra ciro</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight" data-count="38" data-prefix="₺" data-suffix="B">₺0B</p>
+              <p class="text-[11px] text-brand-600 mt-1">+24%</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3.5">
+              <p class="text-[11px] text-slate-500 mb-1.5">Doluluk</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight" data-count="87" data-suffix="%">0%</p>
+              <p class="text-[11px] text-brand-600 mt-1">+12%</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3.5">
+              <p class="text-[11px] text-slate-500 mb-1.5">Fire</p>
+              <p class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight" data-count="-19" data-suffix="%">0%</p>
+              <p class="text-[11px] text-slate-500 mt-1">Azaldı</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 mb-4">
+            <div class="flex items-center justify-between mb-4">
+              <p class="text-[13px] font-semibold text-slate-900">Saatlik doluluk · Bugün</p>
+              <span class="text-[11px] text-slate-500 hidden sm:inline">14:00 – 21:00</span>
+            </div>
+            <div class="flex items-end gap-2 h-24">
+              <div class="bar flex-1 rounded-t-[3px] bg-slate-100" style="height:32%; animation-delay:.04s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-slate-100" style="height:24%; animation-delay:.08s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-slate-100" style="height:41%; animation-delay:.12s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-brand-200" style="height:58%; animation-delay:.16s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-brand-300" style="height:72%; animation-delay:.2s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-slate-100" style="height:45%; animation-delay:.24s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-brand-500" style="height:88%; animation-delay:.28s"></div>
+              <div class="bar flex-1 rounded-t-[3px] bg-brand-600" style="height:96%; animation-delay:.32s"></div>
+            </div>
+            <div class="flex items-center gap-4 mt-3.5 pt-3.5 border-t border-slate-100 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-slate-200"></span> Normal</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-brand-600"></span> Kampanya sonrası</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3">
+              <i class="ph ph-paper-plane-tilt text-brand-600 shrink-0"></i>
+              <p class="text-[13px] text-slate-600 leading-snug">
+                <span class="text-slate-900 font-medium">142 sadık müşteriye</span> 15:00–17:00 kampanyası gönderildi.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-3">
+              <i class="ph ph-receipt text-brand-600 shrink-0"></i>
+              <p class="text-[13px] text-slate-600 leading-snug">
+                Kullanılmayan abonelik tespit edildi · <span class="text-slate-900 font-medium">aylık ₺2.400 tasarruf</span>.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= KİMLER İÇİN ================= -->
+<section class="border-y border-slate-200 bg-slate-50">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-8">
+    <p class="text-center text-[12px] font-semibold uppercase tracking-wider text-slate-400 mb-5">Kimler için</p>
+    <div class="flex flex-wrap justify-center gap-x-8 gap-y-3 text-[14px] text-slate-500">
+      <span>Üçüncü nesil kahveciler</span>
+      <span class="text-slate-300" aria-hidden="true">·</span>
+      <span>Bistro &amp; restoran</span>
+      <span class="text-slate-300" aria-hidden="true">·</span>
+      <span>Butik fırınlar</span>
+      <span class="text-slate-300" aria-hidden="true">·</span>
+      <span>Kokteyl barlar</span>
+      <span class="text-slate-300" aria-hidden="true">·</span>
+      <span>Otel lobileri</span>
+      <span class="text-slate-300" aria-hidden="true">·</span>
+      <span>Zincir kafeler</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ÇÖZÜMLER ================= -->
+<section id="cozumler" class="py-20 sm:py-28 scroll-mt-20">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+    <div class="max-w-2xl mb-12 sm:mb-14">
+      <p data-aos="fade-up" class="text-[13px] font-semibold text-brand-600 mb-3">Çözümler</p>
+      <h2 data-aos="fade-up" data-aos-delay="60" class="text-3xl sm:text-4xl font-bold leading-[1.18]">
+        İşletmenizi yavaşlatan üç sessiz problem. Üçünü de biz üstleniyoruz.
+      </h2>
+      <p data-aos="fade-up" data-aos-delay="120" class="mt-4 text-[17px] text-slate-600 leading-relaxed">
+        Lexora arka planda çalışır; siz sadece sonucu görürsünüz.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-5">
+
+      <article data-aos="fade-up" class="card card-i p-6 sm:p-7">
+        <div class="grid place-items-center w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 mb-5">
+          <i class="ph ph-clock text-brand-600 text-xl"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2.5">Ölü Saat Yönetimi</h3>
+        <p class="text-slate-600 leading-relaxed text-[15px]">
+          Boş masaları, çevredeki sadık müşterilerinizle otonom olarak doldurur.
+        </p>
+        <ul class="mt-5 pt-5 border-t border-slate-100 space-y-2.5 text-[14px] text-slate-500">
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Saatlik doluluk tahmini</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Otomatik kampanya tetikleme</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Kişiye özel teklif eşleştirme</li>
+        </ul>
+      </article>
+
+      <article data-aos="fade-up" data-aos-delay="80" class="card card-i p-6 sm:p-7">
+        <div class="grid place-items-center w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 mb-5">
+          <i class="ph ph-coins text-brand-600 text-xl"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2.5">İsraf ve Fire Avcısı</h3>
+        <p class="text-slate-600 leading-relaxed text-[15px]">
+          Gereksiz abonelikleri ve stok firelerini tespit edip raporlar.
+        </p>
+        <ul class="mt-5 pt-5 border-t border-slate-100 space-y-2.5 text-[14px] text-slate-500">
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Gizli gider taraması</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Fire &amp; zayiat analizi</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Aylık tasarruf raporu</li>
+        </ul>
+      </article>
+
+      <article data-aos="fade-up" data-aos-delay="160" class="card card-i p-6 sm:p-7">
+        <div class="grid place-items-center w-11 h-11 rounded-lg bg-brand-50 border border-brand-100 mb-5">
+          <i class="ph ph-handshake text-brand-600 text-xl"></i>
+        </div>
+        <h3 class="text-lg font-semibold mb-2.5">Sıfır Sürtünme</h3>
+        <p class="text-slate-600 leading-relaxed text-[15px]">
+          Müşterilerinize uygulama indirtmez; KVKK uyumlu dijital fiş ile sessizce veri toplar.
+        </p>
+        <ul class="mt-5 pt-5 border-t border-slate-100 space-y-2.5 text-[14px] text-slate-500">
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Uygulama indirme yok</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Açık rıza &amp; KVKK uyumu</li>
+          <li class="flex items-start gap-2.5"><i class="ph ph-check text-brand-600 mt-0.5 shrink-0"></i> Personele ek iş yükü yok</li>
+        </ul>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= NASIL ÇALIŞIR ================= -->
+<section id="nasil" class="py-20 sm:py-28 bg-slate-50 border-y border-slate-200 scroll-mt-20">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+
+    <div class="max-w-2xl mb-12 sm:mb-14">
+      <p data-aos="fade-up" class="text-[13px] font-semibold text-brand-600 mb-3">Nasıl Çalışır?</p>
+      <h2 data-aos="fade-up" data-aos-delay="60" class="text-3xl sm:text-4xl font-bold leading-[1.18]">
+        Kurulumdan ilk ciroya dört adım.
+      </h2>
+      <p data-aos="fade-up" data-aos-delay="120" class="mt-4 text-[17px] text-slate-600 leading-relaxed">
+        Mutfağınıza girmeyiz, düzeninizi bozmayız. Tek yaptığınız şey formu doldurmak.
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+      <div data-aos="fade-up" class="card p-6 bg-white">
+        <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-[13px] font-semibold mb-5">1</span>
+        <h3 class="text-[17px] font-semibold mb-2">Sessiz Bağlantı</h3>
+        <p class="text-slate-600 text-[14.5px] leading-relaxed">
+          Mevcut kasa/POS sisteminize 48 saat içinde bağlanırız. Donanım değişikliği gerekmez.
+        </p>
+      </div>
+
+      <div data-aos="fade-up" data-aos-delay="80" class="card p-6 bg-white">
+        <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-[13px] font-semibold mb-5">2</span>
+        <h3 class="text-[17px] font-semibold mb-2">Zekâ Haritası</h3>
+        <p class="text-slate-600 text-[14.5px] leading-relaxed">
+          Lexora ölü saatlerinizi, en kârlı ürünlerinizi ve gizli giderlerinizi çıkarır.
+        </p>
+      </div>
+
+      <div data-aos="fade-up" data-aos-delay="160" class="card p-6 bg-white">
+        <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-[13px] font-semibold mb-5">3</span>
+        <h3 class="text-[17px] font-semibold mb-2">Otonom Aksiyon</h3>
+        <p class="text-slate-600 text-[14.5px] leading-relaxed">
+          Doğru müşteriye, doğru saatte, doğru teklif gider. Siz onay bile vermeden.
+        </p>
+      </div>
+
+      <div data-aos="fade-up" data-aos-delay="240" class="card p-6 bg-white">
+        <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-brand-600 text-white text-[13px] font-semibold mb-5">4</span>
+        <h3 class="text-[17px] font-semibold mb-2">Ölçülebilir Ciro</h3>
+        <p class="text-slate-600 text-[14.5px] leading-relaxed">
+          Her kuruş raporlanır. Kazandırdığımız ciroyu tek ekranda görürsünüz.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= RİSK YOK ŞERİDİ ================= -->
+<section class="py-16 sm:py-20">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div data-aos="fade-up" class="relative overflow-hidden rounded-2xl bg-brand-700 px-6 py-12 sm:px-14 sm:py-16">
+
+      <img src="assets/lexora-mark-white.png" alt="" aria-hidden="true"
+           class="pointer-events-none select-none absolute -right-8 -bottom-10 h-48 sm:h-64 w-auto opacity-[.07]" />
+
+      <div class="relative max-w-3xl">
+        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 mb-6">
+          <i class="ph ph-shield-check text-white text-sm"></i>
+          <span class="text-[12.5px] font-medium text-white">Risk yok garantisi</span>
+        </span>
+
+        <h2 class="text-2xl sm:text-[2.1rem] sm:leading-[1.25] font-bold text-white">
+          Sabit ücret yok. Kurulum masrafı yok. Sadece Lexora'nın size kazandırdığı
+          ekstra ciro üzerinden kazanıyoruz.
+        </h2>
+
+        <p class="mt-4 text-xl sm:text-2xl font-semibold text-brand-100">
+          Kazanamazsanız, ödemezsiniz.
+        </p>
+      </div>
+
+      <div class="relative mt-10 grid sm:grid-cols-3 gap-4 max-w-2xl">
+        <div class="rounded-xl bg-white/10 px-5 py-4">
+          <p class="text-2xl font-bold text-white">₺0</p>
+          <p class="text-[13px] text-brand-100 mt-0.5">Kurulum bedeli</p>
+        </div>
+        <div class="rounded-xl bg-white/10 px-5 py-4">
+          <p class="text-2xl font-bold text-white">₺0</p>
+          <p class="text-[13px] text-brand-100 mt-0.5">Aylık sabit ücret</p>
+        </div>
+        <div class="rounded-xl bg-white/10 px-5 py-4">
+          <p class="text-2xl font-bold text-white">%100</p>
+          <p class="text-[13px] text-brand-100 mt-0.5">Performansa dayalı</p>
+        </div>
+      </div>
+
+      <a href="#iletisim" class="relative mt-10 inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-brand-700 hover:bg-brand-50 transition-colors">
+        Riski bize bırakın, görüşme ayarlayın
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LEXORA JESTİ ================= -->
+<section id="jest" class="py-20 sm:py-28 border-t border-slate-200 scroll-mt-20">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+
+      <div class="lg:col-span-7 order-2 lg:order-1">
+        <p data-aos="fade-up" class="text-[13px] font-semibold text-brand-600 mb-3">Lexora Jesti</p>
+        <h2 data-aos="fade-up" data-aos-delay="60" class="text-3xl sm:text-4xl font-bold leading-[1.18]">
+          Lexora'dan işletmenize teknoloji jesti
+        </h2>
+        <p data-aos="fade-up" data-aos-delay="120" class="mt-4 text-[17px] text-slate-600 leading-relaxed max-w-2xl">
+          Lexora ile tanışan her işletmeye; saniyeler içinde fiyat güncelleyebileceğiniz, turistler için
+          otonom çeviri yapan <span class="text-slate-900 font-semibold">"Dinamik Canlı QR Menü"</span> altyapısını
+          <span class="text-brand-600 font-semibold">ücretsiz</span> kuruyoruz.
+        </p>
+
+        <div class="mt-8 grid sm:grid-cols-2 gap-4">
+          <div data-aos="fade-up" data-aos-delay="160" class="card card-i p-5">
+            <i class="ph ph-lightning text-brand-600 text-xl"></i>
+            <h3 class="font-semibold mt-3 mb-1.5 text-[15.5px]">Saniyelik fiyat güncelleme</h3>
+            <p class="text-slate-600 text-[14px] leading-relaxed">Menü baskısı beklemeyin. Zam da, kampanya da anında yayında.</p>
+          </div>
+          <div data-aos="fade-up" data-aos-delay="200" class="card card-i p-5">
+            <i class="ph ph-translate text-brand-600 text-xl"></i>
+            <h3 class="font-semibold mt-3 mb-1.5 text-[15.5px]">Otonom turist çevirisi</h3>
+            <p class="text-slate-600 text-[14px] leading-relaxed">Telefonun diline göre menü otomatik çevrilir. 12+ dil desteği.</p>
+          </div>
+          <div data-aos="fade-up" data-aos-delay="240" class="card card-i p-5">
+            <i class="ph ph-qr-code text-brand-600 text-xl"></i>
+            <h3 class="font-semibold mt-3 mb-1.5 text-[15.5px]">Tek QR, sonsuz menü</h3>
+            <p class="text-slate-600 text-[14px] leading-relaxed">Masa etiketlerini bir kez basın; içerik hep güncel kalsın.</p>
+          </div>
+          <div data-aos="fade-up" data-aos-delay="280" class="card card-i p-5">
+            <i class="ph ph-gift text-brand-600 text-xl"></i>
+            <h3 class="font-semibold mt-3 mb-1.5 text-[15.5px]">Kurulum &amp; eğitim dahil</h3>
+            <p class="text-slate-600 text-[14px] leading-relaxed">Menünüzü biz yükleriz, ekibinizi biz eğitiriz. Ücret çıkmaz.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telefon görseli -->
+      <div class="lg:col-span-5 order-1 lg:order-2 flex justify-center" data-aos="fade-up" data-aos-delay="120">
+        <div class="w-[282px] rounded-[38px] p-2.5 bg-slate-100 border border-slate-200"
+             style="box-shadow:0 24px 48px -20px rgba(15,23,42,.18)">
+          <div class="rounded-[30px] bg-white overflow-hidden border border-slate-200">
+
+            <div class="h-7 flex items-center justify-center">
+              <div class="w-20 h-4 rounded-full bg-slate-100"></div>
+            </div>
+
+            <div class="px-4 pb-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Canlı menü</p>
+                  <p class="text-[15px] font-bold text-slate-900 leading-none">Kahve Durağı</p>
+                </div>
+                <span class="text-[10px] px-2 py-1 rounded-md bg-brand-50 border border-brand-100 text-brand-700 font-semibold">Güncel</span>
+              </div>
+
+              <div class="flex gap-1.5 mb-4">
+                <span class="text-[10.5px] px-2.5 py-1.5 rounded-md bg-brand-600 text-white font-semibold">TR</span>
+                <span class="text-[10.5px] px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-500 font-medium">EN</span>
+                <span class="text-[10.5px] px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-500 font-medium">DE</span>
+                <span class="text-[10.5px] px-2.5 py-1.5 rounded-md border border-slate-200 text-slate-500 font-medium">AR</span>
+              </div>
+
+              <div class="space-y-2">
+                <div class="rounded-lg border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-medium text-slate-900 leading-none mb-1">Flat White</p>
+                    <p class="text-[10.5px] text-slate-400 leading-none">Tek shot · Yerli çekirdek</p>
+                  </div>
+                  <span class="text-[12.5px] font-semibold text-slate-900 shrink-0">₺95</span>
+                </div>
+
+                <div class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-medium text-slate-900 leading-none mb-1">Tereyağlı Kruvasan</p>
+                    <p class="text-[10.5px] text-brand-700 leading-none font-medium">Ölü saat: %25 indirim</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-[10px] text-slate-400 line-through leading-none mb-0.5">₺80</p>
+                    <span class="text-[12.5px] font-semibold text-brand-700">₺60</span>
+                  </div>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-medium text-slate-900 leading-none mb-1">Buzlu Latte</p>
+                    <p class="text-[10.5px] text-slate-400 leading-none">Laktozsuz seçeneği var</p>
+                  </div>
+                  <span class="text-[12.5px] font-semibold text-slate-900 shrink-0">₺105</span>
+                </div>
+
+                <div class="rounded-lg border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="text-[12.5px] font-medium text-slate-900 leading-none mb-1">San Sebastian</p>
+                    <p class="text-[10.5px] text-slate-400 leading-none">Günün tatlısı</p>
+                  </div>
+                  <span class="text-[12.5px] font-semibold text-slate-900 shrink-0">₺140</span>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-center gap-1.5">
+                <img src="assets/lexora-mark-blue.png" alt="" aria-hidden="true"
+                     width="78" height="98" class="h-3 w-auto" />
+                <p class="text-[10.5px] text-slate-400">Lexora tarafından canlı güncellenir</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================= FORM ================= -->
+<section id="iletisim" class="py-20 sm:py-28 bg-slate-50 border-t border-slate-200 scroll-mt-20">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+
+      <div class="lg:col-span-6">
+        <p data-aos="fade-up" class="text-[13px] font-semibold text-brand-600 mb-3">İletişim</p>
+        <h2 data-aos="fade-up" data-aos-delay="60" class="text-3xl sm:text-4xl lg:text-[2.6rem] lg:leading-[1.15] font-bold">
+          Geleceğin işletmesi olmaya hazır mısınız?
+        </h2>
+        <p data-aos="fade-up" data-aos-delay="120" class="mt-4 text-[17px] text-slate-600 leading-relaxed max-w-xl">
+          Aşağıdaki formu doldurun, işletmenize özel otonom stratejiyi planlamak için
+          <span class="text-slate-900 font-semibold">24 saat içinde</span> sizinle iletişime geçelim.
+        </p>
+
+        <ul class="mt-8 space-y-4 max-w-md">
+          <li data-aos="fade-up" data-aos-delay="160" class="flex items-start gap-3.5">
+            <i class="ph ph-clock text-brand-600 text-xl mt-0.5 shrink-0"></i>
+            <p class="text-[15px] text-slate-600">30 dakikalık, satış baskısı olmayan keşif görüşmesi.</p>
+          </li>
+          <li data-aos="fade-up" data-aos-delay="200" class="flex items-start gap-3.5">
+            <i class="ph ph-chart-bar text-brand-600 text-xl mt-0.5 shrink-0"></i>
+            <p class="text-[15px] text-slate-600">İşletmenize özel ölü saat &amp; ciro potansiyeli analizi.</p>
+          </li>
+          <li data-aos="fade-up" data-aos-delay="240" class="flex items-start gap-3.5">
+            <i class="ph ph-lock-simple text-brand-600 text-xl mt-0.5 shrink-0"></i>
+            <p class="text-[15px] text-slate-600">Verileriniz KVKK kapsamında korunur, üçüncü tarafla paylaşılmaz.</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-6 w-full" data-aos="fade-up" data-aos-delay="140">
+        <div class="card bg-white p-6 sm:p-8" style="box-shadow:0 4px 6px -2px rgba(15,23,42,.05), 0 20px 40px -20px rgba(15,23,42,.14)">
+
+          <div class="pb-5 mb-6 border-b border-slate-100">
+            <h3 class="text-lg font-semibold">Görüşme talebi</h3>
+            <p class="text-[13.5px] text-slate-500 mt-1">Ortalama yanıt süresi: 4 saat</p>
+          </div>
+
+          <form id="leadForm" novalidate class="space-y-5">
+            <div>
+              <label for="fullname" class="block text-[13.5px] font-medium text-slate-700 mb-2">Ad Soyad</label>
+              <input id="fullname" name="fullname" type="text" autocomplete="name" required
+                     placeholder="Örn. Efe Düzcay"
+                     class="field w-full px-4 py-3 text-[15px]" />
+              <p class="err hidden mt-2 text-[13px] text-red-600">Lütfen ad ve soyadınızı girin.</p>
+            </div>
+
+            <div>
+              <label for="business" class="block text-[13.5px] font-medium text-slate-700 mb-2">İşletme Adı</label>
+              <input id="business" name="business" type="text" autocomplete="organization" required
+                     placeholder="Örn. Kahve Durağı"
+                     class="field w-full px-4 py-3 text-[15px]" />
+              <p class="err hidden mt-2 text-[13px] text-red-600">Lütfen işletme adınızı girin.</p>
+            </div>
+
+            <div>
+              <label for="phone" class="block text-[13.5px] font-medium text-slate-700 mb-2">Telefon Numarası</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required
+                     placeholder="0532 000 00 00"
+                     class="field w-full px-4 py-3 text-[15px]" />
+              <p class="err hidden mt-2 text-[13px] text-red-600">Geçerli bir telefon numarası girin.</p>
+            </div>
+
+            <button type="submit" id="submitBtn"
+                    class="btn-primary w-full rounded-lg px-6 py-3.5 text-[15px]">
+              <span id="btnLabel">Görüşme Talep Et</span>
+            </button>
+
+            <p class="text-[12.5px] text-slate-500 leading-relaxed">
+              Formu göndererek KVKK Aydınlatma Metni'ni okuduğunuzu kabul edersiniz.
+            </p>
+          </form>
+
+          <div id="successBox" class="hidden py-4">
+            <div class="grid place-items-center w-12 h-12 rounded-full bg-brand-50 border border-brand-100 mb-4">
+              <i class="ph ph-check text-brand-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Talebiniz bize ulaştı</h3>
+            <p class="text-slate-600 text-[15px] leading-relaxed">
+              Lexora ekibi <span class="text-slate-900 font-medium">24 saat içinde</span> sizinle iletişime geçecek.
+            </p>
+            <button id="resetForm" class="btn-secondary mt-6 rounded-lg px-5 py-2.5 text-[14px]">
+              Yeni talep oluştur
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="border-t border-slate-200 bg-white">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-12">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+
+      <div class="lg:col-span-2">
+        <a href="#hero" class="inline-block mb-5" aria-label="Lexora — ana sayfa">
+          <img src="assets/lexora-lockup-dark.png" alt="Lexora"
+               width="604" height="267" class="h-14 w-auto" />
+        </a>
+        <p class="text-slate-600 text-[14.5px] leading-relaxed max-w-sm">
+          Kafeler ve restoranlar için otonom işletme zekâsı. Ölü saatleri ciroya,
+          veriyi karara dönüştürüyoruz.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-[13px] font-semibold text-slate-900 mb-4">Site</h4>
+        <ul class="space-y-2.5 text-[14.5px] text-slate-600">
+          <li><a href="#cozumler" class="hover:text-brand-600 transition-colors">Çözümler</a></li>
+          <li><a href="#nasil" class="hover:text-brand-600 transition-colors">Nasıl Çalışır?</a></li>
+          <li><a href="#jest" class="hover:text-brand-600 transition-colors">Jestimiz</a></li>
+          <li><a href="#iletisim" class="hover:text-brand-600 transition-colors">İletişim</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-[13px] font-semibold text-slate-900 mb-4">Bize ulaşın</h4>
+        <ul class="space-y-2.5 text-[14.5px] text-slate-600">
+          <li><a href="mailto:merhaba@lexora.com" class="hover:text-brand-600 transition-colors">merhaba@lexora.com</a></li>
+          <li><a href="tel:+908500000000" class="hover:text-brand-600 transition-colors">0850 000 00 00</a></li>
+          <li>İstanbul, Türkiye</li>
+        </ul>
+        <div class="flex gap-2 mt-5">
+          <a href="#" aria-label="LinkedIn" class="grid place-items-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-200 transition-colors"><i class="ph ph-linkedin-logo"></i></a>
+          <a href="#" aria-label="Instagram" class="grid place-items-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-200 transition-colors"><i class="ph ph-instagram-logo"></i></a>
+          <a href="#" aria-label="X" class="grid place-items-center w-9 h-9 rounded-lg border border-slate-200 text-slate-500 hover:text-brand-600 hover:border-brand-200 transition-colors"><i class="ph ph-x-logo"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-7 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-slate-500">
+      <p>© <span id="year">2026</span> Lexora. Tüm hakları saklıdır.</p>
+      <p>KVKK uyumlu · İstanbul</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (window.AOS && !reduceMotion) {
+    AOS.init({ duration: 550, easing: 'ease-out', once: true, offset: 60 });
+  } else {
+    document.documentElement.classList.add('no-aos');
+  }
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* ---------- Navbar ---------- */
+  var navbar = document.getElementById('navbar');
+  function onScrollNav() {
+    navbar.classList.toggle('scrolled', window.scrollY > 8 || menu.classList.contains('open'));
+  }
+
+  /* ---------- Mobil menü ---------- */
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('mobileMenu');
+  function closeMenu() {
+    menu.classList.remove('open');
+    burger.classList.remove('active');
+    burger.setAttribute('aria-expanded', 'false');
+    onScrollNav();
+  }
+  burger.addEventListener('click', function () {
+    var open = menu.classList.toggle('open');
+    burger.classList.toggle('active', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    onScrollNav();
+  });
+  document.querySelectorAll('.mobile-link').forEach(function (a) { a.addEventListener('click', closeMenu); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 1024) closeMenu(); });
+
+  onScrollNav();
+  window.addEventListener('scroll', onScrollNav, { passive: true });
+
+  /* ---------- Bağlantı kaydırma (sabit header payı) ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      var id = link.getAttribute('href');
+      if (!id || id === '#') return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      var offset = window.innerWidth < 1024 ? 68 : 76;
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.pageYOffset - offset,
+        behavior: reduceMotion ? 'auto' : 'smooth'
+      });
+      if (history.replaceState) history.replaceState(null, '', id);
+    });
+  });
+
+  /* ---------- Sayaçlar ---------- */
+  var counters = document.querySelectorAll('[data-count]');
+  function render(el, val) {
+    el.textContent = (el.getAttribute('data-prefix') || '') + val + (el.getAttribute('data-suffix') || '');
+  }
+  function animateCount(el) {
+    var end = parseFloat(el.getAttribute('data-count'));
+    var dur = 900, start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      render(el, Math.round(end * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var seen = new WeakSet();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && !seen.has(en.target)) { seen.add(en.target); animateCount(en.target); }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function (c) { io.observe(c); });
+  } else {
+    counters.forEach(function (el) { render(el, el.getAttribute('data-count')); });
+  }
+
+  /* ---------- Telefon biçimlendirme ---------- */
+  var phone = document.getElementById('phone');
+  phone.addEventListener('input', function () {
+    var d = phone.value.replace(/\D/g, '').slice(0, 11), out = d;
+    if (d.length > 4 && d.length <= 7) out = d.slice(0, 4) + ' ' + d.slice(4);
+    else if (d.length > 7 && d.length <= 9) out = d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7);
+    else if (d.length > 9) out = d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7, 9) + ' ' + d.slice(9);
+    phone.value = out;
+  });
+
+  /* ---------- Form ---------- */
+  var form = document.getElementById('leadForm');
+  var successBox = document.getElementById('successBox');
+  var submitBtn = document.getElementById('submitBtn');
+  var btnLabel = document.getElementById('btnLabel');
+
+  function setError(input, show) {
+    var err = input.parentElement.querySelector('.err');
+    if (err) err.classList.toggle('hidden', !show);
+    input.classList.toggle('invalid', show);
+    input.setAttribute('aria-invalid', show ? 'true' : 'false');
+  }
+
+  function validate() {
+    var name = document.getElementById('fullname');
+    var biz = document.getElementById('business');
+    var ok = true;
+
+    var nameOk = name.value.trim().length >= 3 && name.value.trim().indexOf(' ') > 0;
+    setError(name, !nameOk); if (!nameOk) ok = false;
+
+    var bizOk = biz.value.trim().length >= 2;
+    setError(biz, !bizOk); if (!bizOk) ok = false;
+
+    var digits = phone.value.replace(/\D/g, '');
+    var phoneOk = digits.length >= 10 && digits.length <= 11;
+    setError(phone, !phoneOk); if (!phoneOk) ok = false;
+
+    return ok;
+  }
+
+  ['fullname', 'business', 'phone'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener('blur', function () { if (el.value.trim()) validate(); });
+    el.addEventListener('input', function () {
+      if (el.classList.contains('invalid')) setError(el, false);
+    });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validate()) {
+      var firstBad = form.querySelector('input.invalid');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    submitBtn.disabled = true;
+    btnLabel.textContent = 'Gönderiliyor...';
+
+    // Demo gönderim — canlıya alırken buraya kendi endpoint'inizi fetch() ile bağlayın.
+    setTimeout(function () {
+      form.classList.add('hidden');
+      successBox.classList.remove('hidden');
+    }, 800);
+  });
+
+  document.getElementById('resetForm').addEventListener('click', function () {
+    form.reset();
+    form.querySelectorAll('input').forEach(function (i) { setError(i, false); });
+    form.classList.remove('hidden');
+    successBox.classList.add('hidden');
+    submitBtn.disabled = false;
+    btnLabel.textContent = 'Görüşme Talep Et';
+  });
+
+})();
+</script>
+</body>
+</html>
